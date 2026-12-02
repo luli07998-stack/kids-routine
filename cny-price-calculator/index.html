@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="위안화 계산기" />
+  <title>위안화 판매가 계산기</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --card-sub: #f1f3f6;
+      --text: #15181e;
+      --text-sub: #646b78;
+      --border: #e5e8ee;
+      --accent: #03c75a;
+      --accent-soft: rgba(3, 199, 90, 0.11);
+      --accent-text: #029e47;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --card: #191c22;
+        --card-sub: #22262e;
+        --text: #f3f5f8;
+        --text-sub: #9aa1ae;
+        --border: #2a2f3a;
+        --accent: #05d663;
+        --accent-soft: rgba(5, 214, 99, 0.14);
+        --accent-text: #2be37d;
+        --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        gap: 14px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-sub);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    .currency {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-sub);
+      user-select: none;
+    }
+
+    #cnyInput {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 700;
+      outline: none;
+      padding: 0;
+    }
+
+    #cnyInput::placeholder {
+      color: var(--text-sub);
+      opacity: 0.45;
+    }
+
+    .clear-btn {
+      border: none;
+      background: var(--border);
+      color: var(--text-sub);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .clear-btn.visible {
+      display: flex;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-sub);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 0;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip:active {
+      transform: scale(0.97);
+    }
+
+    .result-panel {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(3, 199, 90, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .result-left {
+      min-width: 0;
+    }
+
+    .result-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .price-main {
+      margin-top: 2px;
+      font-family: var(--mono);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .price-unit {
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .raw-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .raw-hint {
+      font-size: 10px;
+      color: var(--text-sub);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .price-raw {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: var(--card);
+      border: 1px solid rgba(3, 199, 90, 0.25);
+      padding: 4px 9px;
+      border-radius: 8px;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .steps-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .step-box {
+      background: var(--card-sub);
+      border-radius: 10px;
+      padding: 8px 8px;
+      text-align: center;
+    }
+
+    .step-name {
+      display: block;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-val {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .memo-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .memo-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .memo-input:focus {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    .save-btn {
+      border: none;
+      background: var(--text);
+      color: var(--card);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .save-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    details.settings {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 9px;
+    }
+
+    details.settings summary {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .setting-field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .setting-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .setting-field label {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .setting-field input,
+    .setting-field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    .setting-field select {
+      font-family: var(--sans);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      color: var(--text-sub);
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--card-sub);
+      border-radius: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--card-sub);
+      cursor: pointer;
+    }
+
+    .history-left {
+      min-width: 0;
+    }
+
+    .history-cny {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .history-memo {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .history-price {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>위안화 판매가 계산기</h1>
+      <span class="badge" id="ruleBadge">×203 · ×105% · 천원 반내림</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <label class="label" for="cnyInput">중국 위안화 (CNY)</label>
+        <div class="input-box">
+          <span class="currency">¥</span>
+          <input id="cnyInput" type="number" inputmode="decimal" step="any" min="0" placeholder="0" autocomplete="off" />
+          <button type="button" class="clear-btn" id="clearBtn" aria-label="입력 지우기">×</button>
+        </div>
+
+        <div class="chips">
+          <button type="button" class="chip" data-val="50">¥50</button>
+          <button type="button" class="chip" data-val="100">¥100</button>
+          <button type="button" class="chip" data-val="150">¥150</button>
+          <button type="button" class="chip" data-val="200">¥200</button>
+          <button type="button" class="chip" data-val="300">¥300</button>
+        </div>
+
+        <div class="result-panel">
+          <div class="result-left">
+            <div class="result-title">네이버 판매가</div>
+            <div class="price-main" id="finalPrice">0<span class="price-unit">원</span></div>
+          </div>
+          <div class="raw-box">
+            <span class="raw-hint">길게 눌러 복사</span>
+            <span class="price-raw" id="rawPrice">0</span>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-name" id="rateLabel">① ×203</span>
+            <span class="step-val" id="stepRate">0원</span>
+          </div>
+          <div class="step-box">
+            <span class="step-name" id="marginLabel">② ×105%</span>
+            <span class="step-val" id="stepMargin">0원</span>
+          </div>
+          <div class="step-box">
+            <span class="step-name" id="roundLabel">③ 반내림</span>
+            <span class="step-val" id="stepFinal">0원</span>
+          </div>
+        </div>
+
+        <div class="memo-row">
+          <input id="memoInput" class="memo-input" type="text" placeholder="상품명 메모 (선택)" maxlength="40" />
+          <button type="button" class="save-btn" id="saveBtn" disabled>기록 저장</button>
+        </div>
+
+        <details class="settings">
+          <summary>
+            <span>계산 기준 설정</span>
+            <span>변경 ▾</span>
+          </summary>
+          <div class="settings-grid">
+            <div class="setting-field">
+              <label for="rateInput">환율 (원/위안)</label>
+              <input id="rateInput" type="number" inputmode="decimal" step="any" value="203" />
+            </div>
+            <div class="setting-field">
+              <label for="marginInput">마진 배수 (%)</label>
+              <input id="marginInput" type="number" inputmode="decimal" step="any" value="105" />
+            </div>
+            <div class="setting-field full">
+              <label for="roundMode">백의 자리 처리</label>
+              <select id="roundMode">
+                <option value="floor">천원 미만 버림 (예: 21,315 → 21,000)</option>
+                <option value="half_down">500원 이하 내림 · 600원 이상 올림 (예: 21,500 → 21,000 / 21,600 → 22,000)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">최근 계산 기록</h2>
+          <button type="button" class="text-btn" id="clearHistoryBtn">전체 삭제</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_RATE = "calc_rate";
+    const KEY_MARGIN = "calc_margin";
+    const KEY_ROUND = "calc_round_mode";
+    const KEY_HISTORY = "calc_history";
+    const KEY_LAST_CNY = "calc_last_cny";
+
+    const cnyInput = document.getElementById("cnyInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const memoInput = document.getElementById("memoInput");
+    const finalPriceEl = document.getElementById("finalPrice");
+    const rawPriceEl = document.getElementById("rawPrice");
+    const stepRateEl = document.getElementById("stepRate");
+    const stepMarginEl = document.getElementById("stepMargin");
+    const stepFinalEl = document.getElementById("stepFinal");
+    const rateInput = document.getElementById("rateInput");
+    const marginInput = document.getElementById("marginInput");
+    const roundMode = document.getElementById("roundMode");
+    const rateLabel = document.getElementById("rateLabel");
+    const marginLabel = document.getElementById("marginLabel");
+    const roundLabel = document.getElementById("roundLabel");
+    const ruleBadge = document.getElementById("ruleBadge");
+    const historyList = document.getElementById("historyList");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    let currentFinal = 0;
+
+    function fmt(n) {
+      return Math.round(n).toLocaleString("ko-KR");
+    }
+
+    function fmtExact(n) {
+      const rounded = Math.round(n * 100) / 100;
+      return rounded.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+    }
+
+    function applyThousandRule(value, mode) {
+      if (value <= 0) return 0;
+      if (mode === "half_down") {
+        const thousands = Math.floor(value / 1000);
+        const remainder = value - thousands * 1000;
+        return (remainder >= 600 ? thousands + 1 : thousands) * 1000;
+      }
+      return Math.floor(value / 1000) * 1000;
+    }
+
+    function getSettings() {
+      const rate = parseFloat(rateInput.value);
+      const margin = parseFloat(marginInput.value);
+      return {
+        rate: Number.isFinite(rate) && rate > 0 ? rate : 203,
+        margin: Number.isFinite(margin) && margin > 0 ? margin : 105,
+        mode: roundMode.value === "half_down" ? "half_down" : "floor"
+      };
+    }
+
+    function calculate() {
+      const raw = parseFloat(cnyInput.value);
+      const hasVal = Number.isFinite(raw) && raw > 0;
+      clearBtn.classList.toggle("visible", cnyInput.value.length > 0);
+
+      const { rate, margin, mode } = getSettings();
+      rateLabel.textContent = `① ×${rate}`;
+      marginLabel.textContent = `② ×${margin}%`;
+      roundLabel.textContent = mode === "half_down" ? "③ 5이하 내림" : "③ 천원 반내림";
+      ruleBadge.textContent = `×${rate} · ×${margin}% · ${mode === "half_down" ? "5이하 내림" : "천원 반내림"}`;
+
+      if (!hasVal) {
+        currentFinal = 0;
+        finalPriceEl.innerHTML = `0<span class="price-unit">원</span>`;
+        rawPriceEl.textContent = "0";
+        stepRateEl.textContent = "0원";
+        stepMarginEl.textContent = "0원";
+        stepFinalEl.textContent = "0원";
+        saveBtn.disabled = true;
+        return;
+      }
+
+      const won = raw * rate;
+      const withMargin = won * (margin / 100);
+      const finalPrice = applyThousandRule(withMargin, mode);
+
+      currentFinal = finalPrice;
+      finalPriceEl.innerHTML = `${fmt(finalPrice)}<span class="price-unit">원</span>`;
+      rawPriceEl.textContent = String(finalPrice);
+      stepRateEl.textContent = `${fmtExact(won)}원`;
+      stepMarginEl.textContent = `${fmtExact(withMargin)}원`;
+      stepFinalEl.textContent = `${fmt(finalPrice)}원`;
+      saveBtn.disabled = false;
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(items) {
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(items));
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      if (!items.length) {
+        historyList.innerHTML = `<div class="history-empty">아직 저장된 계산 기록이 없어요.</div>`;
+        clearHistoryBtn.style.visibility = "hidden";
+        return;
+      }
+      clearHistoryBtn.style.visibility = "visible";
+      historyList.innerHTML = items.map((item, idx) => `
+        <div class="history-item" data-idx="${idx}">
+          <div class="history-left">
+            <div class="history-cny">¥${item.cny}</div>
+            ${item.memo ? `<div class="history-memo">${escapeHtml(item.memo)}</div>` : ""}
+          </div>
+          <div class="history-right">
+            <span class="history-price">${fmt(item.price)}원</span>
+            <button type="button" class="del-btn" data-del="${idx}" aria-label="삭제">×</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    cnyInput.addEventListener("input", () => {
+      localStorage.setItem(KEY_LAST_CNY, cnyInput.value);
+      calculate();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      cnyInput.value = "";
+      localStorage.removeItem(KEY_LAST_CNY);
+      calculate();
+      cnyInput.focus();
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        cnyInput.value = chip.dataset.val;
+        localStorage.setItem(KEY_LAST_CNY, cnyInput.value);
+        calculate();
+      });
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const cny = parseFloat(cnyInput.value);
+      if (!Number.isFinite(cny) || cny <= 0) return;
+      const items = loadHistory();
+      items.unshift({
+        cny: cnyInput.value,
+        price: currentFinal,
+        memo: memoInput.value.trim()
+      });
+      saveHistory(items.slice(0, 15));
+      memoInput.value = "";
+      renderHistory();
+    });
+
+    historyList.addEventListener("click", (e) => {
+      const delIdx = e.target.dataset.del;
+      if (delIdx !== undefined) {
+        e.stopPropagation();
+        const items = loadHistory();
+        items.splice(Number(delIdx), 1);
+        saveHistory(items);
+        renderHistory();
+        return;
+      }
+      const row = e.target.closest(".history-item");
+      if (!row) return;
+      const items = loadHistory();
+      const item = items[Number(row.dataset.idx)];
+      if (!item) return;
+      cnyInput.value = item.cny;
+      localStorage.setItem(KEY_LAST_CNY, item.cny);
+      calculate();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem(KEY_HISTORY);
+      renderHistory();
+    });
+
+    [rateInput, marginInput, roundMode].forEach((el) => {
+      el.addEventListener("input", () => {
+        localStorage.setItem(KEY_RATE, rateInput.value);
+        localStorage.setItem(KEY_MARGIN, marginInput.value);
+        localStorage.setItem(KEY_ROUND, roundMode.value);
+        calculate();
+      });
+      el.addEventListener("change", () => {
+        localStorage.setItem(KEY_RATE, rateInput.value);
+        localStorage.setItem(KEY_MARGIN, marginInput.value);
+        localStorage.setItem(KEY_ROUND, roundMode.value);
+        calculate();
+      });
+    });
+
+    (function init() {
+      const savedRate = localStorage.getItem(KEY_RATE);
+      const savedMargin = localStorage.getItem(KEY_MARGIN);
+      const savedRound = localStorage.getItem(KEY_ROUND);
+      const savedCny = localStorage.getItem(KEY_LAST_CNY);
+
+      if (savedRate) rateInput.value = savedRate;
+      if (savedMargin) marginInput.value = savedMargin;
+      if (savedRound) roundMode.value = savedRound;
+      cnyInput.value = savedCny !== null ? savedCny : "100";
+
+      calculate();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
