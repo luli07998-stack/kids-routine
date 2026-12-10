@@ -70,6 +70,14 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
 .gear{width:clamp(36px,5.4vh,52px);height:clamp(36px,5.4vh,52px);border-radius:50%;border:2.5px solid #ffe188;background:#fffdf6;display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;flex:0 0 auto;padding:0}
 .gear svg{width:56%;height:56%;color:#8a6c1c}
 .gear:active{transform:scale(.94)}
+.home-back{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:38px;padding:0 13px;border-radius:999px;
+  border:2.5px solid #ffe188;background:#fffdf6;color:#7a5a12;
+  text-decoration:none;font-size:13px;font-weight:900;white-space:nowrap;
+  box-shadow:0 4px 12px rgba(180,130,10,.15);flex:0 0 auto;
+}
+.home-back:active{transform:scale(.94)}
 
 /* ---------------- word card ---------------- */
 .wordcard{flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,1.3vw,18px);padding:clamp(6px,.9vh,10px) clamp(10px,1.4vw,18px);border-radius:26px;background:linear-gradient(112deg,#fffbe8 0%,#fffdf7 46%,#eef9ff 100%);border:3px solid #ffe08a;box-shadow:0 16px 34px -26px rgba(180,130,10,.7),inset 0 1px 0 #fff;position:relative;overflow:hidden;height:clamp(80px,12.2vh,116px)}
@@ -442,6 +450,7 @@ button{font-family:inherit;touch-action:manipulation;-webkit-user-select:none;us
     <button class="gear" id="gearBtn" aria-label="설정" title="설정">
       <svg viewBox="0 0 24 24"><use href="#ic-gear"/></svg>
     </button>
+    <a class="home-back" href="../" aria-label="전체 보드로 돌아가기">← 전체</a>
   </header>
 
   <section class="wordcard" aria-label="오늘의 단어">

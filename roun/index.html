@@ -93,6 +93,12 @@ button{font-family:inherit;touch-action:manipulation}
   border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.14);color:#fff;
   transition:background .15s,transform .12s;
 }
+.home-back{
+  height:38px;padding:0 12px;border-radius:13px;display:inline-flex;align-items:center;gap:4px;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.16);color:#fff;
+  text-decoration:none;font-size:12.5px;font-weight:800;white-space:nowrap;
+}
+.home-back:active{transform:scale(.94)}
 .gear:hover{background:rgba(255,255,255,.24)}
 .gear:active{transform:scale(.94)}
 .gear svg{width:19px;height:19px}
@@ -846,6 +852,7 @@ button{font-family:inherit;touch-action:manipulation}
       <p class="hero-sub"><svg aria-hidden="true"><use href="#sf-bolt"/></svg><span>오늘도 힘차게!</span></p>
     </div>
     <div class="hero-right">
+      <a class="home-back" href="../" aria-label="전체 보드로 돌아가기">← 전체</a>
       <div class="stamp-pill" id="stampPill">
         <span class="stamp-ic"><svg aria-hidden="true"><use href="#sf-spider"/></svg></span>
         <span class="stamp-num" id="hdrToday">0</span>

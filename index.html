@@ -3,75 +3,1223 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="우리집 루틴">
-<meta name="theme-color" content="#c92a22">
-<title>우리집 루틴</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리집 보드">
+<meta name="theme-color" content="#f5f2eb">
+<title>우리집 루틴 보드</title>
 <style>
-  :root{
-    --red:#dd332a; --red-deep:#a81f18; --blue:#2b4fc9; --ink:#101a30; --ink2:#3a4763;
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:'Pretendard','Apple SD Gothic Neo',-apple-system,BlinkMacSystemFont,'Malgun Gothic','Noto Sans KR',sans-serif;
-    min-height:100dvh; color:var(--ink);
-    background:
-      radial-gradient(760px 420px at 94% -10%, rgba(221,51,42,.18), transparent 62%),
-      radial-gradient(720px 460px at 0% 106%, rgba(43,79,201,.16), transparent 66%),
-      linear-gradient(170deg,#f8faff 0%, #eef2fb 56%, #fdf4f3 100%);
-    padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    letter-spacing:-.012em;
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #f5f2eb;
+    color: #252b24;
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    -webkit-text-size-adjust: 100%;
   }
-  h1{font-size:26px; margin:0 0 6px; letter-spacing:-.03em}
-  p.sub{margin:0 0 28px; color:var(--ink2); font-size:15px}
-  .cards{width:100%; max-width:520px; display:grid; gap:16px}
-  a.card{
-    display:flex; align-items:center; gap:16px; text-decoration:none; color:inherit;
-    background:#fff; border-radius:24px; padding:20px 22px;
-    box-shadow:0 14px 30px -20px rgba(12,22,46,.55), 0 2px 6px rgba(12,22,46,.06);
-    border:1px solid rgba(16,32,64,.08);
-    transition:transform .12s ease;
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 18px 18px;
   }
-  a.card:active{transform:scale(.98)}
-  a.card.disabled{opacity:.55; pointer-events:none}
-  .emoji{font-size:40px; line-height:1; width:56px; text-align:center}
-  .name{font-size:20px; font-weight:800; letter-spacing:-.03em}
-  .desc{font-size:13.5px; color:#7b88a0; margin-top:4px}
-  .badge{margin-left:auto; font-size:12px; font-weight:800; color:#fff; background:var(--red); padding:6px 11px; border-radius:999px}
-  .badge.soon{background:#b9c2d4}
-  footer{margin-top:34px; font-size:12px; color:#93a0b6; text-align:center; line-height:1.7}
+  .clearfix:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+
+  /* ===== Top Header ===== */
+  .topbar {
+    margin-bottom: 14px;
+    padding: 2px 4px;
+  }
+  .topbar-left {
+    float: left;
+  }
+  .topbar-right {
+    float: right;
+    padding-top: 8px;
+  }
+  .date-line {
+    font-size: 16px;
+    font-weight: 700;
+    color: #5d665c;
+    letter-spacing: -0.3px;
+    margin-bottom: 2px;
+  }
+  .clock-line {
+    font-size: 40px;
+    font-weight: 800;
+    color: #242a23;
+    line-height: 1.05;
+    letter-spacing: -1px;
+  }
+  .clock-sec {
+    font-size: 18px;
+    font-weight: 700;
+    color: #7b997a;
+    margin-left: 4px;
+  }
+  .top-btn {
+    display: inline-block;
+    border: 1px solid #d9d6cc;
+    background: #ffffff;
+    color: #3a4239;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-left: 6px;
+    box-shadow: 0 2px 6px rgba(35, 42, 34, 0.05);
+  }
+  .top-btn:active {
+    background: #eceae2;
+  }
+
+  /* ===== 2x2 Grid (iOS 9.3.5 safe float layout) ===== */
+  .row {
+    margin: 0 -7px 14px -7px;
+  }
+  .row-last {
+    margin-bottom: 0;
+  }
+  .col-half {
+    float: left;
+    width: 50%;
+    padding: 0 7px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 16px 18px;
+    border: 1px solid #eae6dc;
+    box-shadow: 0 6px 20px rgba(35, 42, 34, 0.05);
+    position: relative;
+  }
+  .card-top {
+    height: 280px;
+    overflow: hidden;
+  }
+  .card-bottom {
+    height: 300px;
+    overflow: hidden;
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .card-bottom:active {
+    background: #fcfbf8;
+  }
+
+  .card-head {
+    margin-bottom: 10px;
+    line-height: 26px;
+  }
+  .card-title {
+    float: left;
+    font-size: 19px;
+    font-weight: 800;
+    color: #252b24;
+    letter-spacing: -0.4px;
+  }
+  .card-title-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7d867b;
+    margin-left: 6px;
+  }
+  .card-actions {
+    float: right;
+  }
+  .mini-btn {
+    display: inline-block;
+    border: 1px solid #e1ded4;
+    background: #f8f7f2;
+    color: #495247;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+  .mini-btn:active {
+    background: #e9e6dc;
+  }
+
+  /* ===== Calendar ===== */
+  .cal-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .cal-table th {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7b8479;
+    padding: 3px 0 6px;
+    text-align: center;
+  }
+  .cal-table th.sun { color: #c85b52; }
+  .cal-table th.sat { color: #4c77b8; }
+  .cal-table td {
+    text-align: center;
+    padding: 2px 0;
+    vertical-align: middle;
+  }
+  .cal-day {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 28px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2c332b;
+    cursor: pointer;
+    position: relative;
+  }
+  .cal-day.sun { color: #c85b52; }
+  .cal-day.sat { color: #4c77b8; }
+  .cal-day.other {
+    color: #c5c9c2;
+  }
+  .cal-day.selected {
+    background: #e6efe5;
+    color: #2f4b2e;
+  }
+  .cal-day.today {
+    background: #567355;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .cal-dot {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background: #7b997a;
+    margin: -5px auto 0;
+  }
+  .cal-day.today .cal-dot {
+    background: #ffffff;
+  }
+
+  /* ===== Today's Schedule ===== */
+  .sched-list {
+    height: 215px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sched-item {
+    position: relative;
+    padding: 7px 6px 7px 14px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    background: #faf9f5;
+  }
+  .sched-bar {
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    border-radius: 2px;
+    background: #7b997a;
+  }
+  .sched-time {
+    display: inline-block;
+    width: 52px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #5b6859;
+    vertical-align: top;
+  }
+  .sched-text {
+    display: inline-block;
+    width: 78%;
+    font-size: 15px;
+    font-weight: 700;
+    color: #252b24;
+    vertical-align: top;
+    line-height: 1.3;
+  }
+  .sched-empty {
+    padding: 36px 10px;
+    text-align: center;
+    color: #8b9288;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* ===== Kid Routine Cards ===== */
+  .kid-badges {
+    float: right;
+  }
+  .badge-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
+  .badge-roun {
+    background: #fdecec;
+    color: #b82b23;
+  }
+  .badge-roi {
+    background: #fff5d6;
+    color: #9e6b00;
+  }
+  .badge-star {
+    background: #f0f4ee;
+    color: #415940;
+  }
+  .go-arrow {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    color: #6b7469;
+    margin-left: 6px;
+  }
+
+  .routine-grid {
+    margin: 6px -4px 0 -4px;
+    height: 196px;
+    overflow: hidden;
+  }
+  .r-col {
+    float: left;
+    width: 50%;
+    padding: 0 4px;
+  }
+  .r-item {
+    padding: 6px 6px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    background: #faf9f5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-item.done {
+    background: #f2f5f1;
+  }
+  .r-chk {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    line-height: 16px;
+    text-align: center;
+    border-radius: 9px;
+    border: 2px solid #c9c7be;
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 900;
+    color: #ffffff;
+    vertical-align: middle;
+    margin-right: 7px;
+  }
+  .r-item.done .r-chk {
+    border-color: #252b24;
+    background: #252b24;
+  }
+  .r-lbl {
+    font-size: 14px;
+    font-weight: 700;
+    color: #252b24;
+    vertical-align: middle;
+  }
+  .r-item.done .r-lbl {
+    color: #8b9289;
+    text-decoration: line-through;
+  }
+
+  .kid-foot {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 13px;
+    padding-top: 8px;
+    border-top: 1px dashed #e7e3d8;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #5e665c;
+  }
+  .kid-foot-left {
+    float: left;
+  }
+  .kid-foot-right {
+    float: right;
+    color: #466145;
+  }
+  .stars-row {
+    display: inline-block;
+    margin-left: 5px;
+    letter-spacing: 1px;
+  }
+  .star-on { color: #f2b01e; }
+  .star-off { color: #dedad0; }
+
+  /* ===== Modal (Schedule Editor) ===== */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(25, 30, 24, 0.45);
+    z-index: 99;
+    padding: 20px;
+  }
+  .modal-bg.open {
+    display: block;
+  }
+  .modal-box {
+    max-width: 520px;
+    margin: 24px auto 0;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 18px 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    max-height: 85%;
+    overflow-y: auto;
+  }
+  .modal-head {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ece8de;
+  }
+  .modal-title {
+    float: left;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .modal-close {
+    float: right;
+    border: 0;
+    background: #f1efe8;
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-bar {
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: 1px solid #ddd9ce;
+    background: #f7f5ef;
+    color: #51594f;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-right: 6px;
+  }
+  .tab-btn.active {
+    background: #567355;
+    border-color: #567355;
+    color: #ffffff;
+  }
+  .edit-row {
+    margin-bottom: 8px;
+  }
+  .inp-time {
+    width: 78px;
+    padding: 8px 8px;
+    border: 1px solid #d6d2c7;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .inp-title {
+    width: 62%;
+    padding: 8px 10px;
+    border: 1px solid #d6d2c7;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    margin-left: 5px;
+  }
+  .del-btn {
+    border: 0;
+    background: #fdecec;
+    color: #c23930;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-left: 5px;
+  }
+  .modal-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #ece8de;
+  }
+  .btn-primary {
+    float: right;
+    border: 0;
+    background: #567355;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 9px 18px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    float: left;
+    border: 1px solid #d6d2c7;
+    background: #ffffff;
+    color: #3f473e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 13px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+  .wd-select {
+    margin-bottom: 10px;
+  }
+  .wd-pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #dcd8cd;
+    background: #faf9f5;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 4px;
+    cursor: pointer;
+  }
+  .wd-pill.active {
+    background: #567355;
+    border-color: #567355;
+    color: #ffffff;
+  }
+
+  /* Portrait iPad / Mobile */
+  @media (max-width: 720px) {
+    .col-half {
+      float: none;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .row {
+      margin-bottom: 0;
+    }
+    .card-top, .card-bottom {
+      height: auto;
+      min-height: 240px;
+    }
+    .routine-grid {
+      height: auto;
+      margin-bottom: 36px;
+    }
+    .sched-list {
+      height: auto;
+      max-height: 220px;
+    }
+  }
 </style>
 </head>
 <body>
-  <h1>우리집 루틴</h1>
-  <p class="sub">오늘의 루틴을 골라 주세요</p>
 
-  <div class="cards">
-    <a class="card" href="roun/">
-      <div class="emoji">🕷️</div>
-      <div>
-        <div class="name">로운이의 스파이더 루틴</div>
-        <div class="desc">아침 준비 · 공부 · 잘 준비</div>
-      </div>
-      <div class="badge">열기</div>
-    </a>
-
-    <a class="card" href="roi/">
-      <div class="emoji">⚡</div>
-      <div>
-        <div class="name">로이의 포켓몬 루틴</div>
-        <div class="desc">비타민 · 공부 · 잘 준비</div>
-      </div>
-      <div class="badge">열기</div>
-    </a>
+<div class="wrap">
+  <div class="topbar clearfix">
+    <div class="topbar-left">
+      <div class="date-line" id="topDate">----년 --월 --일 -요일</div>
+      <div class="clock-line"><span id="topClock">--:--</span><span class="clock-sec" id="topSec">--</span></div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="top-btn" id="openSchedModalBtn">✏️ 일정 편집</button>
+      <button type="button" class="top-btn" id="refreshBtn">🔄 새로고침</button>
+    </div>
   </div>
 
-  <footer>
-    사파리 공유 버튼 → <b>홈 화면에 추가</b>를 누르면<br>앱처럼 아이콘이 생겨요.
-  </footer>
+  <!-- Top Row: Calendar + Today's Schedule -->
+  <div class="row clearfix">
+    <div class="col-half">
+      <div class="card card-top">
+        <div class="card-head clearfix">
+          <div class="card-title" id="calTitle">12월</div>
+          <div class="card-actions">
+            <button type="button" class="mini-btn" id="calPrev">◀</button>
+            <button type="button" class="mini-btn" id="calToday">오늘</button>
+            <button type="button" class="mini-btn" id="calNext">▶</button>
+          </div>
+        </div>
+        <table class="cal-table" id="calTable">
+          <thead>
+            <tr>
+              <th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th>
+            </tr>
+          </thead>
+          <tbody id="calBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-half">
+      <div class="card card-top">
+        <div class="card-head clearfix">
+          <div class="card-title" id="schedCardTitle">오늘의 일정</div>
+          <div class="card-actions">
+            <button type="button" class="mini-btn" id="schedEditBtn">+ 편집</button>
+          </div>
+        </div>
+        <div class="sched-list" id="schedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Roun + Roi -->
+  <div class="row row-last clearfix">
+    <div class="col-half">
+      <a class="card card-bottom" href="roun/" id="rounCard">
+        <div class="card-head clearfix">
+          <div class="card-title">🕷️ 로운이</div>
+          <div class="kid-badges">
+            <span class="badge-pill badge-roun" id="rounProg">0/11</span>
+            <span class="badge-pill badge-star" id="rounTotal">★ 0</span>
+            <span class="go-arrow">›</span>
+          </div>
+        </div>
+        <div class="routine-grid clearfix" id="rounList"></div>
+        <div class="kid-foot clearfix">
+          <div class="kid-foot-left">오늘 도장 <span id="rounTodayStamps">0</span>개 <span class="stars-row" id="rounStars"></span></div>
+          <div class="kid-foot-right">눌러서 로운이 화면 열기 →</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-half">
+      <a class="card card-bottom" href="roi/" id="roiCard">
+        <div class="card-head clearfix">
+          <div class="card-title">⚡ 로이</div>
+          <div class="kid-badges">
+            <span class="badge-pill badge-roi" id="roiProg">0/8</span>
+            <span class="badge-pill badge-star" id="roiTotal">★ 0</span>
+            <span class="go-arrow">›</span>
+          </div>
+        </div>
+        <div class="routine-grid clearfix" id="roiList"></div>
+        <div class="kid-foot clearfix">
+          <div class="kid-foot-left">오늘 스티커 <span id="roiTodayStamps">0</span>개 <span class="stars-row" id="roiStars"></span></div>
+          <div class="kid-foot-right">눌러서 로이 화면 열기 →</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Editor Modal -->
+<div class="modal-bg" id="schedModal">
+  <div class="modal-box">
+    <div class="modal-head clearfix">
+      <div class="modal-title">일정 편집</div>
+      <button type="button" class="modal-close" id="closeModalBtn">✕</button>
+    </div>
+
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" id="tabDayBtn">선택한 날 일정</button>
+      <button type="button" class="tab-btn" id="tabWeekBtn">요일별 기본 일정</button>
+    </div>
+
+    <div id="modalSubInfo" style="font-size:13px;font-weight:700;color:#5e665c;margin-bottom:10px;"></div>
+
+    <div class="wd-select" id="wdSelect" style="display:none;"></div>
+    <div id="editorRows"></div>
+
+    <div class="modal-foot clearfix">
+      <button type="button" class="btn-secondary" id="addRowBtn">+ 일정 추가</button>
+      <button type="button" class="btn-secondary" id="resetDayBtn" style="margin-left:6px;">기본값 복원</button>
+      <button type="button" class="btn-primary" id="saveSchedBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var ROUN_KEY = 'rounAvengersRoutine_v1';
+  var ROI_KEY = 'roiPokemonRoutine_v1';
+  var SCHED_KEY = 'kidsDashboardSchedule_v1';
+
+  var DEFAULT_ROUN_ITEMS = [
+    { id: 'kor',    label: '맞춤법 2장' },
+    { id: 'math',   label: '수학' },
+    { id: 'eng',    label: '리딩게이트 1권' },
+    { id: 'vit',    label: '비타민' },
+    { id: 'shower', label: '샤워' },
+    { id: 'teeth',  label: '양치' },
+    { id: 'read',   label: '독서 + 독서통장' },
+    { id: 'wake',   label: '기상' },
+    { id: 'wash',   label: '세수 · 양치' },
+    { id: 'meal',   label: '아침밥' },
+    { id: 'school', label: '등교 준비' }
+  ];
+
+  var DEFAULT_ROI_ITEMS = [
+    { id: 'vit',    label: '비타민' },
+    { id: 'eng',    label: '토도 영어' },
+    { id: 'kor',    label: '토도 한글' },
+    { id: 'math',   label: '토도 수학' },
+    { id: 'seed',   label: '리틀시드' },
+    { id: 'shower', label: '샤워' },
+    { id: 'teeth',  label: '양치' },
+    { id: 'read',   label: '독서' }
+  ];
+
+  var DEFAULT_WEEKLY = {
+    0: [
+      { time: '15:30', text: '아이스하키 (~17:30)' }
+    ],
+    1: [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '18:30', text: '리틀트리 인라인 (~20:30)' }
+    ],
+    2: [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '18:00', text: '아이스하키' }
+    ],
+    3: [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '19:00', text: '리틀트리 인라인 (~21:30)' }
+    ],
+    4: [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '14:50', text: '돌봄 하교' },
+      { time: '15:00', text: '자라다 - 로운 (~16:30)' },
+      { time: '17:40', text: '테니스 레슨 (루리·로운·로이)' }
+    ],
+    5: [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '19:00', text: '아이스하키 (~21:30)' }
+    ],
+    6: []
+  };
+
+  var DEFAULT_DATED = {
+    '2026-12-11': [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '12:20', text: '테니스 보강' },
+      { time: '19:00', text: '아이스하키 (~21:30)' }
+    ],
+    '2026-12-18': [
+      { time: '08:30', text: '로운이 등교' },
+      { time: '09:00', text: '로이 등원' },
+      { time: '19:00', text: '어머님 생신 저녁 (삿뽀로 판교점)' }
+    ]
+  };
+
+  function byId(id) { return document.getElementById(id); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dateKey(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseKey(k) {
+    var p = k.split('-');
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+  function cloneList(arr) {
+    var out = [], i;
+    for (i = 0; i < arr.length; i++) {
+      out.push({ time: arr[i].time || '', text: arr[i].text || '' });
+    }
+    return out;
+  }
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* ===== Schedule Storage ===== */
+  var schedStore = { weekly: null, dated: null };
+
+  function loadSched() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(SCHED_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          schedStore.weekly = p.weekly || null;
+          schedStore.dated = p.dated || null;
+        }
+      } catch (e) {}
+    }
+    if (!schedStore.weekly) {
+      schedStore.weekly = {};
+      for (var w = 0; w < 7; w++) {
+        schedStore.weekly[w] = cloneList(DEFAULT_WEEKLY[w] || []);
+      }
+    }
+    if (!schedStore.dated) {
+      schedStore.dated = {};
+      for (var dk in DEFAULT_DATED) {
+        if (Object.prototype.hasOwnProperty.call(DEFAULT_DATED, dk)) {
+          schedStore.dated[dk] = cloneList(DEFAULT_DATED[dk]);
+        }
+      }
+    }
+  }
+
+  function saveSched() {
+    try {
+      window.localStorage.setItem(SCHED_KEY, JSON.stringify(schedStore));
+    } catch (e) {}
+  }
+
+  function getScheduleForKey(k) {
+    if (schedStore.dated && Object.prototype.hasOwnProperty.call(schedStore.dated, k)) {
+      return schedStore.dated[k];
+    }
+    var d = parseKey(k);
+    var wd = d.getDay();
+    return (schedStore.weekly && schedStore.weekly[wd]) ? schedStore.weekly[wd] : [];
+  }
+
+  /* ===== State ===== */
+  var nowTodayKey = dateKey(new Date());
+  var viewYear = new Date().getFullYear();
+  var viewMonth = new Date().getMonth();
+  var selectedKey = nowTodayKey;
+
+  /* ===== Clock ===== */
+  function renderClock() {
+    var now = new Date();
+    var tk = dateKey(now);
+    if (tk !== nowTodayKey) {
+      nowTodayKey = tk;
+      selectedKey = tk;
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderAll();
+    }
+    byId('topDate').innerHTML = now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일';
+    byId('topClock').innerHTML = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+    byId('topSec').innerHTML = ':' + pad2(now.getSeconds());
+  }
+
+  /* ===== Calendar ===== */
+  function renderCalendar() {
+    byId('calTitle').innerHTML = viewYear + '년 ' + (viewMonth + 1) + '월';
+    var first = new Date(viewYear, viewMonth, 1);
+    var startDay = first.getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var prevDays = new Date(viewYear, viewMonth, 0).getDate();
+
+    var html = '';
+    var dayNum = 1;
+    var nextNum = 1;
+    var r, c;
+
+    for (r = 0; r < 6; r++) {
+      if (r >= 4 && dayNum > daysInMonth) break;
+      html += '<tr>';
+      for (c = 0; c < 7; c++) {
+        var idx = r * 7 + c;
+        var label = '';
+        var cls = 'cal-day';
+        var k = '';
+        if (idx < startDay) {
+          label = prevDays - (startDay - 1 - idx);
+          cls += ' other';
+        } else if (dayNum <= daysInMonth) {
+          label = dayNum;
+          k = viewYear + '-' + pad2(viewMonth + 1) + '-' + pad2(dayNum);
+          if (c === 0) cls += ' sun';
+          if (c === 6) cls += ' sat';
+          if (k === nowTodayKey) cls += ' today';
+          else if (k === selectedKey) cls += ' selected';
+          dayNum++;
+        } else {
+          label = nextNum++;
+          cls += ' other';
+        }
+
+        var hasDot = k && getScheduleForKey(k).length > 0;
+        if (k) {
+          html += '<td><span class="' + cls + '" data-date="' + k + '">' + label + (hasDot ? '<span class="cal-dot"></span>' : '') + '</span></td>';
+        } else {
+          html += '<td><span class="' + cls + '">' + label + '</span></td>';
+        }
+      }
+      html += '</tr>';
+    }
+    byId('calBody').innerHTML = html;
+  }
+
+  /* ===== Schedule Card ===== */
+  function renderSchedule() {
+    var list = getScheduleForKey(selectedKey);
+    if (selectedKey === nowTodayKey) {
+      byId('schedCardTitle').innerHTML = '오늘의 일정';
+    } else {
+      var sd = parseKey(selectedKey);
+      byId('schedCardTitle').innerHTML = (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + WD[sd.getDay()] + ')';
+    }
+
+    if (!list || list.length === 0) {
+      byId('schedList').innerHTML = '<div class="sched-empty">등록된 일정이 없어요.<br>편집 버튼을 눌러 추가할 수 있어요.</div>';
+      return;
+    }
+
+    var html = '', i;
+    for (i = 0; i < list.length; i++) {
+      var item = list[i];
+      html += '<div class="sched-item">' +
+        '<span class="sched-bar"></span>' +
+        '<span class="sched-time">' + escHtml(item.time || '종일') + '</span>' +
+        '<span class="sched-text">' + escHtml(item.text || '') + '</span>' +
+      '</div>';
+    }
+    byId('schedList').innerHTML = html;
+  }
+
+  /* ===== Kids Routines ===== */
+  function loadRoun() {
+    var items = DEFAULT_ROUN_ITEMS;
+    var checks = {};
+    var todayStamps = 0;
+    var total = 0;
+    try {
+      var raw = window.localStorage.getItem(ROUN_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (p.items && p.items.length) items = p.items;
+          if (p.days && p.days[nowTodayKey] && p.days[nowTodayKey].checks) {
+            checks = p.days[nowTodayKey].checks;
+          }
+          if (p.stamps) {
+            todayStamps = Math.max(0, p.stamps[nowTodayKey] || 0);
+            var sum = 0, sk;
+            for (sk in p.stamps) {
+              if (Object.prototype.hasOwnProperty.call(p.stamps, sk)) sum += p.stamps[sk] || 0;
+            }
+            total = Math.max(0, sum + (typeof p.adjust === 'number' ? p.adjust : 0));
+          }
+        }
+      }
+    } catch (e) {}
+    return { items: items, checks: checks, todayStamps: todayStamps, total: total };
+  }
+
+  function loadRoi() {
+    var items = DEFAULT_ROI_ITEMS;
+    var checks = {};
+    var todayStamps = 0;
+    var total = 0;
+    try {
+      var raw = window.localStorage.getItem(ROI_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (p.items && p.items.length) items = p.items;
+          if (typeof p.total === 'number') total = Math.max(0, Math.round(p.total));
+          if (p.date === nowTodayKey && p.checks) {
+            checks = p.checks;
+          }
+        }
+      }
+    } catch (e) {}
+    var doneCnt = 0, i;
+    for (i = 0; i < items.length; i++) {
+      if (checks[items[i].id]) doneCnt++;
+    }
+    todayStamps = doneCnt;
+    return { items: items, checks: checks, todayStamps: todayStamps, total: total };
+  }
+
+  function renderRoutineGrid(targetId, items, checks) {
+    var leftHtml = '', rightHtml = '';
+    var half = Math.ceil(items.length / 2);
+    var i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var isDone = !!checks[it.id];
+      var rowHtml = '<div class="r-item' + (isDone ? ' done' : '') + '">' +
+        '<span class="r-chk">' + (isDone ? '✓' : '') + '</span>' +
+        '<span class="r-lbl">' + escHtml(it.label) + '</span>' +
+      '</div>';
+      if (i < half) leftHtml += rowHtml;
+      else rightHtml += rowHtml;
+    }
+    byId(targetId).innerHTML = '<div class="r-col">' + leftHtml + '</div><div class="r-col">' + rightHtml + '</div>';
+  }
+
+  function renderStars(done, maxStars) {
+    var out = '', i;
+    var count = Math.min(done, maxStars);
+    for (i = 0; i < maxStars; i++) {
+      out += '<span class="' + (i < count ? 'star-on' : 'star-off') + '">★</span>';
+    }
+    return out;
+  }
+
+  function renderKids() {
+    var roun = loadRoun();
+    var rounDone = 0, i;
+    for (i = 0; i < roun.items.length; i++) {
+      if (roun.checks[roun.items[i].id]) rounDone++;
+    }
+    byId('rounProg').innerHTML = rounDone + '/' + roun.items.length;
+    byId('rounTotal').innerHTML = '★ ' + roun.total;
+    byId('rounTodayStamps').innerHTML = roun.todayStamps;
+    byId('rounStars').innerHTML = renderStars(rounDone, 5);
+    renderRoutineGrid('rounList', roun.items, roun.checks);
+
+    var roi = loadRoi();
+    var roiDone = 0;
+    for (i = 0; i < roi.items.length; i++) {
+      if (roi.checks[roi.items[i].id]) roiDone++;
+    }
+    byId('roiProg').innerHTML = roiDone + '/' + roi.items.length;
+    byId('roiTotal').innerHTML = '★ ' + roi.total;
+    byId('roiTodayStamps').innerHTML = roi.todayStamps;
+    byId('roiStars').innerHTML = renderStars(roiDone, 5);
+    renderRoutineGrid('roiList', roi.items, roi.checks);
+  }
+
+  function renderAll() {
+    renderCalendar();
+    renderSchedule();
+    renderKids();
+  }
+
+  /* ===== Modal Logic ===== */
+  var modalMode = 'day'; // 'day' or 'week'
+  var modalWd = new Date().getDay();
+  var draftList = [];
+
+  function openModal() {
+    modalMode = 'day';
+    modalWd = parseKey(selectedKey).getDay();
+    syncModalTab();
+    byId('schedModal').className = 'modal-bg open';
+  }
+
+  function closeModal() {
+    byId('schedModal').className = 'modal-bg';
+  }
+
+  function syncModalTab() {
+    byId('tabDayBtn').className = 'tab-btn' + (modalMode === 'day' ? ' active' : '');
+    byId('tabWeekBtn').className = 'tab-btn' + (modalMode === 'week' ? ' active' : '');
+
+    if (modalMode === 'day') {
+      var sd = parseKey(selectedKey);
+      byId('modalSubInfo').innerHTML = sd.getFullYear() + '년 ' + (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + WD[sd.getDay()] + ') 일정';
+      byId('wdSelect').style.display = 'none';
+      draftList = cloneList(getScheduleForKey(selectedKey));
+    } else {
+      byId('modalSubInfo').innerHTML = '매주 반복되는 기본 일정을 요일별로 수정해요.';
+      byId('wdSelect').style.display = 'block';
+      renderWdPills();
+      draftList = cloneList(schedStore.weekly[modalWd] || []);
+    }
+    renderEditorRows();
+  }
+
+  function renderWdPills() {
+    var html = '', w;
+    for (w = 0; w < 7; w++) {
+      html += '<span class="wd-pill' + (w === modalWd ? ' active' : '') + '" data-wd="' + w + '">' + WD[w] + '</span>';
+    }
+    byId('wdSelect').innerHTML = html;
+  }
+
+  function renderEditorRows() {
+    if (!draftList.length) {
+      byId('editorRows').innerHTML = '<div style="padding:14px 4px;color:#8a9187;font-size:13px;font-weight:700;">일정이 없어요. 아래 "+ 일정 추가"를 눌러 보세요.</div>';
+      return;
+    }
+    var html = '', i;
+    for (i = 0; i < draftList.length; i++) {
+      html += '<div class="edit-row">' +
+        '<input type="text" class="inp-time" data-idx="' + i + '" data-f="time" placeholder="08:30" value="' + escHtml(draftList[i].time) + '">' +
+        '<input type="text" class="inp-title" data-idx="' + i + '" data-f="text" placeholder="일정 내용" value="' + escHtml(draftList[i].text) + '">' +
+        '<button type="button" class="del-btn" data-del="' + i + '">삭제</button>' +
+      '</div>';
+    }
+    byId('editorRows').innerHTML = html;
+  }
+
+  function readDraftFromInputs() {
+    var inputs = byId('editorRows').getElementsByTagName('input');
+    var i;
+    for (i = 0; i < inputs.length; i++) {
+      var idx = parseInt(inputs[i].getAttribute('data-idx'), 10);
+      var f = inputs[i].getAttribute('data-f');
+      if (draftList[idx]) draftList[idx][f] = inputs[i].value.replace(/^\s+|\s+$/g, '');
+    }
+  }
+
+  /* ===== Events ===== */
+  byId('calBody').onclick = function (e) {
+    var target = e ? e.target : window.event.srcElement;
+    while (target && target !== this) {
+      var dk = target.getAttribute && target.getAttribute('data-date');
+      if (dk) {
+        selectedKey = dk;
+        renderCalendar();
+        renderSchedule();
+        return;
+      }
+      target = target.parentNode;
+    }
+  };
+
+  byId('calPrev').onclick = function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+  };
+  byId('calNext').onclick = function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+  };
+  byId('calToday').onclick = function () {
+    var now = new Date();
+    nowTodayKey = dateKey(now);
+    selectedKey = nowTodayKey;
+    viewYear = now.getFullYear();
+    viewMonth = now.getMonth();
+    renderAll();
+  };
+
+  byId('refreshBtn').onclick = function () {
+    renderClock();
+    renderAll();
+  };
+
+  byId('openSchedModalBtn').onclick = openModal;
+  byId('schedEditBtn').onclick = openModal;
+  byId('closeModalBtn').onclick = closeModal;
+
+  byId('tabDayBtn').onclick = function () {
+    modalMode = 'day';
+    syncModalTab();
+  };
+  byId('tabWeekBtn').onclick = function () {
+    modalMode = 'week';
+    syncModalTab();
+  };
+
+  byId('wdSelect').onclick = function (e) {
+    var target = e ? e.target : window.event.srcElement;
+    var w = target && target.getAttribute && target.getAttribute('data-wd');
+    if (w !== null && w !== undefined && w !== '') {
+      modalWd = parseInt(w, 10);
+      renderWdPills();
+      draftList = cloneList(schedStore.weekly[modalWd] || []);
+      renderEditorRows();
+    }
+  };
+
+  byId('editorRows').onclick = function (e) {
+    var target = e ? e.target : window.event.srcElement;
+    var del = target && target.getAttribute && target.getAttribute('data-del');
+    if (del !== null && del !== undefined && del !== '') {
+      readDraftFromInputs();
+      draftList.splice(parseInt(del, 10), 1);
+      renderEditorRows();
+    }
+  };
+
+  byId('addRowBtn').onclick = function () {
+    readDraftFromInputs();
+    draftList.push({ time: '', text: '' });
+    renderEditorRows();
+  };
+
+  byId('resetDayBtn').onclick = function () {
+    if (modalMode === 'day') {
+      if (schedStore.dated && Object.prototype.hasOwnProperty.call(schedStore.dated, selectedKey)) {
+        delete schedStore.dated[selectedKey];
+      }
+      saveSched();
+      draftList = cloneList(getScheduleForKey(selectedKey));
+      renderEditorRows();
+      renderCalendar();
+      renderSchedule();
+    } else {
+      schedStore.weekly[modalWd] = cloneList(DEFAULT_WEEKLY[modalWd] || []);
+      saveSched();
+      draftList = cloneList(schedStore.weekly[modalWd]);
+      renderEditorRows();
+      renderCalendar();
+      renderSchedule();
+    }
+  };
+
+  byId('saveSchedBtn').onclick = function () {
+    readDraftFromInputs();
+    var cleaned = [], i;
+    for (i = 0; i < draftList.length; i++) {
+      if (draftList[i].text) cleaned.push(draftList[i]);
+    }
+    if (modalMode === 'day') {
+      if (!schedStore.dated) schedStore.dated = {};
+      schedStore.dated[selectedKey] = cleaned;
+    } else {
+      schedStore.weekly[modalWd] = cleaned;
+    }
+    saveSched();
+    closeModal();
+    renderCalendar();
+    renderSchedule();
+  };
+
+  window.addEventListener('pageshow', function () {
+    renderClock();
+    renderAll();
+  }, false);
+  window.addEventListener('focus', function () {
+    renderKids();
+  }, false);
+
+  loadSched();
+  renderClock();
+  renderAll();
+  window.setInterval(renderClock, 1000);
+})();
+</script>
 </body>
 </html>
