@@ -1286,8 +1286,7 @@
   };
 
   byId('refreshBtn').onclick = function () {
-    renderClock();
-    renderAll();
+    window.location.href = window.location.pathname + '?r=' + new Date().getTime();
   };
 
   byId('openSchedModalBtn').onclick = openModal;
