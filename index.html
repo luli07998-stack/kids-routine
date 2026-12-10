@@ -331,31 +331,45 @@
     padding: 0 4px;
   }
   .r-item {
-    padding: 6px 6px;
-    margin-bottom: 5px;
+    padding: 10px 10px;
+    margin-bottom: 8px;
     border-radius: 10px;
     background: #faf9f5;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    cursor: pointer;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.08);
   }
   .r-item.done {
-    background: #f2f5f1;
+    background: #eaf4e8;
   }
   .r-chk {
     display: inline-block;
-    width: 18px;
-    height: 18px;
-    line-height: 16px;
+    width: 22px;
+    height: 22px;
+    line-height: 20px;
     text-align: center;
-    border-radius: 9px;
+    border-radius: 11px;
     border: 2px solid #c9c7be;
     background: #ffffff;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
     color: #ffffff;
     vertical-align: middle;
-    margin-right: 7px;
+    margin-right: 8px;
+  }
+  .kid-go-link {
+    display: inline-block;
+    text-decoration: none;
+    color: #6f756b;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f2f1eb;
+    margin-left: 4px;
+    vertical-align: middle;
   }
   .r-item.done .r-chk {
     border-color: #252b24;
@@ -624,39 +638,39 @@
   <!-- Bottom Row: Roun + Roi -->
   <div class="row row-last clearfix">
     <div class="col-half">
-      <a class="card card-bottom" href="roun/" id="rounCard">
+      <div class="card card-bottom" id="rounCard">
         <div class="card-head clearfix">
           <div class="card-title">🕷️ 로운이</div>
           <div class="kid-badges">
-            <span class="badge-pill badge-roun" id="rounProg">0/11</span>
+            <span class="badge-pill badge-roun" id="rounProg">0/4</span>
             <span class="badge-pill badge-star" id="rounTotal">★ 0</span>
-            <span class="go-arrow">›</span>
+            <a class="kid-go-link" href="roun/">상세 ›</a>
           </div>
         </div>
         <div class="routine-grid clearfix" id="rounList"></div>
         <div class="kid-foot clearfix">
           <div class="kid-foot-left">오늘 도장 <span id="rounTodayStamps">0</span>개 <span class="stars-row" id="rounStars"></span></div>
-          <div class="kid-foot-right">눌러서 로운이 화면 열기 →</div>
+          <div class="kid-foot-right"><a href="roun/" style="color:#6f756b;text-decoration:none;">로운이 화면 열기 →</a></div>
         </div>
-      </a>
+      </div>
     </div>
 
     <div class="col-half">
-      <a class="card card-bottom" href="roi/" id="roiCard">
+      <div class="card card-bottom" id="roiCard">
         <div class="card-head clearfix">
           <div class="card-title">⚡ 로이</div>
           <div class="kid-badges">
-            <span class="badge-pill badge-roi" id="roiProg">0/8</span>
+            <span class="badge-pill badge-roi" id="roiProg">0/5</span>
             <span class="badge-pill badge-star" id="roiTotal">★ 0</span>
-            <span class="go-arrow">›</span>
+            <a class="kid-go-link" href="roi/">상세 ›</a>
           </div>
         </div>
         <div class="routine-grid clearfix" id="roiList"></div>
         <div class="kid-foot clearfix">
           <div class="kid-foot-left">오늘 스티커 <span id="roiTodayStamps">0</span>개 <span class="stars-row" id="roiStars"></span></div>
-          <div class="kid-foot-right">눌러서 로이 화면 열기 →</div>
+          <div class="kid-foot-right"><a href="roi/" style="color:#6f756b;text-decoration:none;">로이 화면 열기 →</a></div>
         </div>
-      </a>
+      </div>
     </div>
   </div>
 </div>
@@ -715,29 +729,31 @@
   var SCHED_KEY = 'kidsDashboardSchedule_v1';
   var FT_KEY = 'kidsDashboardFaceTime_v1';
 
+  var NON_STUDY_IDS = {
+    vit: 1, shower: 1, teeth: 1, wake: 1, wash: 1, meal: 1, school: 1
+  };
+
+  function filterStudyItems(list) {
+    var out = [], i;
+    for (i = 0; i < list.length; i++) {
+      if (!NON_STUDY_IDS[list[i].id]) out.push(list[i]);
+    }
+    return out;
+  }
+
   var DEFAULT_ROUN_ITEMS = [
     { id: 'kor',    label: '맞춤법 2장' },
     { id: 'math',   label: '수학' },
     { id: 'eng',    label: '리딩게이트 1권' },
-    { id: 'vit',    label: '비타민' },
-    { id: 'shower', label: '샤워' },
-    { id: 'teeth',  label: '양치' },
-    { id: 'read',   label: '독서 + 독서통장' },
-    { id: 'wake',   label: '기상' },
-    { id: 'wash',   label: '세수 · 양치' },
-    { id: 'meal',   label: '아침밥' },
-    { id: 'school', label: '등교 준비' }
+    { id: 'read',   label: '독서 + 독서통장' }
   ];
 
   var DEFAULT_ROI_ITEMS = [
-    { id: 'vit',    label: '비타민' },
-    { id: 'eng',    label: '토도 영어' },
-    { id: 'kor',    label: '토도 한글' },
-    { id: 'math',   label: '토도 수학' },
-    { id: 'seed',   label: '리틀시드' },
-    { id: 'shower', label: '샤워' },
-    { id: 'teeth',  label: '양치' },
-    { id: 'read',   label: '독서' }
+    { id: 'eng',  label: '토도 영어' },
+    { id: 'kor',  label: '토도 한글' },
+    { id: 'math', label: '토도 수학' },
+    { id: 'seed', label: '리틀시드' },
+    { id: 'read', label: '독서' }
   ];
 
   var DEFAULT_WEEKLY = {
@@ -1006,7 +1022,10 @@
       if (raw) {
         var p = JSON.parse(raw);
         if (p && typeof p === 'object') {
-          if (p.items && p.items.length) items = p.items;
+          if (p.items && p.items.length) {
+            var filteredRoun = filterStudyItems(p.items);
+            if (filteredRoun.length) items = filteredRoun;
+          }
           if (p.days && p.days[nowTodayKey] && p.days[nowTodayKey].checks) {
             checks = p.days[nowTodayKey].checks;
           }
@@ -1034,7 +1053,10 @@
       if (raw) {
         var p = JSON.parse(raw);
         if (p && typeof p === 'object') {
-          if (p.items && p.items.length) items = p.items;
+          if (p.items && p.items.length) {
+            var filteredRoi = filterStudyItems(p.items);
+            if (filteredRoi.length) items = filteredRoi;
+          }
           if (typeof p.total === 'number') total = Math.max(0, Math.round(p.total));
           if (p.date === nowTodayKey && p.checks) {
             checks = p.checks;
@@ -1050,6 +1072,62 @@
     return { items: items, checks: checks, todayStamps: todayStamps, total: total };
   }
 
+  function toggleRounItem(itemId) {
+    var p = {};
+    try {
+      var raw = window.localStorage.getItem(ROUN_KEY);
+      if (raw) p = JSON.parse(raw) || {};
+    } catch (e) { p = {}; }
+    if (!p.items || !p.items.length) p.items = DEFAULT_ROUN_ITEMS;
+    if (!p.days) p.days = {};
+    if (!p.days[nowTodayKey]) p.days[nowTodayKey] = { checks: {} };
+    if (!p.days[nowTodayKey].checks) p.days[nowTodayKey].checks = {};
+    if (!p.stamps) p.stamps = {};
+
+    var prev = !!p.days[nowTodayKey].checks[itemId];
+    var next = !prev;
+    p.days[nowTodayKey].checks[itemId] = next;
+    p.stamps[nowTodayKey] = Math.max(0, (p.stamps[nowTodayKey] || 0) + (next ? 1 : -1));
+    try {
+      window.localStorage.setItem(ROUN_KEY, JSON.stringify(p));
+    } catch (e) {}
+    renderKids();
+  }
+
+  function toggleRoiItem(itemId) {
+    var p = {};
+    try {
+      var raw = window.localStorage.getItem(ROI_KEY);
+      if (raw) p = JSON.parse(raw) || {};
+    } catch (e) { p = {}; }
+    if (!p.items || !p.items.length) p.items = DEFAULT_ROI_ITEMS;
+    if (p.date !== nowTodayKey) {
+      p.date = nowTodayKey;
+      p.checks = {};
+    }
+    if (!p.checks) p.checks = {};
+
+    var prev = !!p.checks[itemId];
+    var next = !prev;
+    p.checks[itemId] = next;
+    p.total = Math.max(0, (typeof p.total === 'number' ? p.total : 0) + (next ? 1 : -1));
+    try {
+      window.localStorage.setItem(ROI_KEY, JSON.stringify(p));
+    } catch (e) {}
+    renderKids();
+  }
+
+  function findItemIdFromEvent(e) {
+    var node = e ? e.target : window.event.srcElement;
+    while (node && node !== document.body) {
+      if (node.getAttribute && node.getAttribute('data-id')) {
+        return node.getAttribute('data-id');
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
   function renderRoutineGrid(targetId, items, checks) {
     var leftHtml = '', rightHtml = '';
     var half = Math.ceil(items.length / 2);
@@ -1057,7 +1135,7 @@
     for (i = 0; i < items.length; i++) {
       var it = items[i];
       var isDone = !!checks[it.id];
-      var rowHtml = '<div class="r-item' + (isDone ? ' done' : '') + '">' +
+      var rowHtml = '<div class="r-item' + (isDone ? ' done' : '') + '" data-id="' + escHtml(it.id) + '">' +
         '<span class="r-chk">' + (isDone ? '✓' : '') + '</span>' +
         '<span class="r-lbl">' + escHtml(it.label) + '</span>' +
       '</div>';
@@ -1300,6 +1378,16 @@
     viewYear = now.getFullYear();
     viewMonth = now.getMonth();
     renderAll();
+  };
+
+  byId('rounList').onclick = function (e) {
+    var id = findItemIdFromEvent(e);
+    if (id) toggleRounItem(id);
+  };
+
+  byId('roiList').onclick = function (e) {
+    var id = findItemIdFromEvent(e);
+    if (id) toggleRoiItem(id);
   };
 
   byId('refreshBtn').onclick = function () {
