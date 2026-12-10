@@ -930,8 +930,30 @@
   }
 
   /* ===== Schedule Card ===== */
+  function parseTimeMinutes(t) {
+    var s = String(t || '').replace(/^\s+|\s+$/g, '');
+    if (!s || s === '종일') return -1;
+    var m = s.match(/^(\d{1,2})\s*:\s*(\d{1,2})/);
+    if (m) {
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    }
+    return 9999;
+  }
+
+  function sortSchedItems(arr) {
+    var copy = [], i;
+    for (i = 0; i < arr.length; i++) copy.push(arr[i]);
+    copy.sort(function (a, b) {
+      var ta = parseTimeMinutes(a.time);
+      var tb = parseTimeMinutes(b.time);
+      if (ta !== tb) return ta - tb;
+      return String(a.time || '').localeCompare(String(b.time || ''));
+    });
+    return copy;
+  }
+
   function renderSchedule() {
-    var list = getScheduleForKey(selectedKey);
+    var list = sortSchedItems(getScheduleForKey(selectedKey) || []);
     if (selectedKey === nowTodayKey) {
       byId('schedCardTitle').innerHTML = '오늘의 일정';
     } else {
@@ -1334,6 +1356,7 @@
     for (i = 0; i < draftList.length; i++) {
       if (draftList[i].text) cleaned.push(draftList[i]);
     }
+    cleaned = sortSchedItems(cleaned);
     if (modalMode === 'day') {
       if (!schedStore.dated) schedStore.dated = {};
       schedStore.dated[selectedKey] = cleaned;
