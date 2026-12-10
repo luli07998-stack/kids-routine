@@ -85,6 +85,24 @@
   .top-btn:active {
     background: #eceae2;
   }
+  .ft-btn {
+    display: inline-block;
+    border: 1px solid #bcd4ba;
+    background: #eef6ed;
+    color: #2f522d;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 8px 13px;
+    border-radius: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    margin-left: 6px;
+    box-shadow: 0 2px 6px rgba(35, 42, 34, 0.05);
+  }
+  .ft-btn:active {
+    background: #dcebd9;
+  }
 
   /* ===== 2x2 Grid (iOS 9.3.5 safe float layout) ===== */
   .row {
@@ -554,6 +572,8 @@
       <div class="clock-line"><span id="topClock">--:--</span><span class="clock-sec" id="topSec">--</span></div>
     </div>
     <div class="topbar-right">
+      <span id="ftBar" style="display:inline;"></span>
+      <button type="button" class="top-btn" id="openFtModalBtn">📹 영상통화</button>
       <button type="button" class="top-btn" id="openSchedModalBtn">✏️ 일정 편집</button>
       <button type="button" class="top-btn" id="refreshBtn">🔄 새로고침</button>
     </div>
@@ -661,6 +681,24 @@
   </div>
 </div>
 
+<!-- FaceTime Contacts Modal -->
+<div class="modal-bg" id="ftModal">
+  <div class="modal-box">
+    <div class="modal-head clearfix">
+      <div class="modal-title">📹 FaceTime 영상통화 설정</div>
+      <button type="button" class="modal-close" id="closeFtModalBtn">✕</button>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:#5e665c;margin-bottom:10px;line-height:1.4;">
+      입력한 연락처는 이 아이패드에만 저장돼요. (예: 엄마 / 010-1234-5678 또는 애플 ID 이메일)
+    </div>
+    <div id="ftRows"></div>
+    <div class="modal-foot clearfix">
+      <button type="button" class="btn-secondary" id="addFtRowBtn">+ 연락처 추가</button>
+      <button type="button" class="btn-primary" id="saveFtBtn">저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -669,6 +707,7 @@
   var ROUN_KEY = 'rounAvengersRoutine_v1';
   var ROI_KEY = 'roiPokemonRoutine_v1';
   var SCHED_KEY = 'kidsDashboardSchedule_v1';
+  var FT_KEY = 'kidsDashboardFaceTime_v1';
 
   var DEFAULT_ROUN_ITEMS = [
     { id: 'kor',    label: '맞춤법 2장' },
@@ -1020,6 +1059,100 @@
     renderCalendar();
     renderSchedule();
     renderKids();
+    renderFaceTime();
+  }
+
+  /* ===== FaceTime Contacts (localStorage only) ===== */
+  var ftContacts = [];
+
+  function loadFaceTime() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(FT_KEY); } catch (e) {}
+    if (raw) {
+      try {
+        var p = JSON.parse(raw);
+        if (p && p.length !== undefined) ftContacts = p;
+      } catch (e) {}
+    }
+  }
+
+  function saveFaceTime() {
+    try {
+      window.localStorage.setItem(FT_KEY, JSON.stringify(ftContacts));
+    } catch (e) {}
+  }
+
+  function formatFaceTimeTarget(target) {
+    var t = String(target || '').replace(/^\s+|\s+$/g, '');
+    if (!t) return '';
+    if (t.indexOf('@') >= 0) return t;
+    var digits = t.replace(/[^0-9+]/g, '');
+    if (digits.indexOf('010') === 0) {
+      return '+82' + digits.slice(1);
+    }
+    return digits;
+  }
+
+  function renderFaceTime() {
+    var bar = byId('ftBar');
+    if (!ftContacts || !ftContacts.length) {
+      bar.innerHTML = '';
+      return;
+    }
+    var html = '', i;
+    for (i = 0; i < ftContacts.length; i++) {
+      var c = ftContacts[i];
+      var dest = formatFaceTimeTarget(c.target);
+      if (!dest) continue;
+      html += '<a class="ft-btn" href="facetime://' + escHtml(dest) + '">📹 ' + escHtml(c.name || '통화') + '</a>';
+    }
+    bar.innerHTML = html;
+  }
+
+  var ftDraft = [];
+
+  function openFtModal() {
+    ftDraft = [];
+    var i;
+    for (i = 0; i < ftContacts.length; i++) {
+      ftDraft.push({ name: ftContacts[i].name || '', target: ftContacts[i].target || '' });
+    }
+    if (!ftDraft.length) {
+      ftDraft.push({ name: '엄마', target: '' });
+      ftDraft.push({ name: '아빠', target: '' });
+    }
+    renderFtRows();
+    byId('ftModal').className = 'modal-bg open';
+  }
+
+  function closeFtModal() {
+    byId('ftModal').className = 'modal-bg';
+  }
+
+  function renderFtRows() {
+    if (!ftDraft.length) {
+      byId('ftRows').innerHTML = '<div style="padding:12px 4px;color:#8a9187;font-size:13px;font-weight:700;">등록된 연락처가 없어요. 아래 "+ 연락처 추가"를 눌러 주세요.</div>';
+      return;
+    }
+    var html = '', i;
+    for (i = 0; i < ftDraft.length; i++) {
+      html += '<div class="edit-row">' +
+        '<input type="text" class="inp-time" data-fidx="' + i + '" data-ff="name" placeholder="엄마" value="' + escHtml(ftDraft[i].name) + '">' +
+        '<input type="text" class="inp-title" data-fidx="' + i + '" data-ff="target" placeholder="010-0000-0000 또는 이메일" value="' + escHtml(ftDraft[i].target) + '">' +
+        '<button type="button" class="del-btn" data-fdel="' + i + '">삭제</button>' +
+      '</div>';
+    }
+    byId('ftRows').innerHTML = html;
+  }
+
+  function readFtDraft() {
+    var inputs = byId('ftRows').getElementsByTagName('input');
+    var i;
+    for (i = 0; i < inputs.length; i++) {
+      var idx = parseInt(inputs[i].getAttribute('data-fidx'), 10);
+      var f = inputs[i].getAttribute('data-ff');
+      if (ftDraft[idx]) ftDraft[idx][f] = inputs[i].value.replace(/^\s+|\s+$/g, '');
+    }
   }
 
   /* ===== Modal Logic ===== */
@@ -1207,6 +1340,36 @@
     renderSchedule();
   };
 
+  byId('openFtModalBtn').onclick = openFtModal;
+  byId('closeFtModalBtn').onclick = closeFtModal;
+  byId('ftRows').onclick = function (e) {
+    var target = e ? e.target : window.event.srcElement;
+    var del = target && target.getAttribute && target.getAttribute('data-fdel');
+    if (del !== null && del !== undefined && del !== '') {
+      readFtDraft();
+      ftDraft.splice(parseInt(del, 10), 1);
+      renderFtRows();
+    }
+  };
+  byId('addFtRowBtn').onclick = function () {
+    readFtDraft();
+    ftDraft.push({ name: '', target: '' });
+    renderFtRows();
+  };
+  byId('saveFtBtn').onclick = function () {
+    readFtDraft();
+    var cleaned = [], i;
+    for (i = 0; i < ftDraft.length; i++) {
+      if (ftDraft[i].target) {
+        cleaned.push({ name: ftDraft[i].name || '영상통화', target: ftDraft[i].target });
+      }
+    }
+    ftContacts = cleaned;
+    saveFaceTime();
+    closeFtModal();
+    renderFaceTime();
+  };
+
   window.addEventListener('pageshow', function () {
     renderClock();
     renderAll();
@@ -1216,6 +1379,7 @@
   }, false);
 
   loadSched();
+  loadFaceTime();
   renderClock();
   renderAll();
   window.setInterval(renderClock, 1000);
