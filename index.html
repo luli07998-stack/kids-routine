@@ -933,11 +933,28 @@
   function parseTimeMinutes(t) {
     var s = String(t || '').replace(/^\s+|\s+$/g, '');
     if (!s || s === '종일') return -1;
-    var m = s.match(/^(\d{1,2})\s*:\s*(\d{1,2})/);
-    if (m) {
-      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    var isPm = /오후|저녁|밤|pm/i.test(s);
+    var isAm = /오전|새벽|아침|am/i.test(s);
+    var h = -1, min = 0;
+    var m1 = s.match(/(\d{1,2})\s*[:.]\s*(\d{1,2})/);
+    if (m1) {
+      h = parseInt(m1[1], 10);
+      min = parseInt(m1[2], 10);
+    } else {
+      var m2 = s.match(/(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분)?/);
+      if (m2) {
+        h = parseInt(m2[1], 10);
+        min = m2[2] ? parseInt(m2[2], 10) : 0;
+        if (/반/.test(s) && min === 0) min = 30;
+      } else {
+        var m3 = s.match(/^(\d{1,2})$/);
+        if (m3) h = parseInt(m3[1], 10);
+      }
     }
-    return 9999;
+    if (h < 0) return 9999;
+    if (isPm && h < 12) h += 12;
+    if (isAm && h === 12) h = 0;
+    return h * 60 + min;
   }
 
   function sortSchedItems(arr) {
@@ -1207,12 +1224,12 @@
       var sd = parseKey(selectedKey);
       byId('modalSubInfo').innerHTML = sd.getFullYear() + '년 ' + (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일 (' + WD[sd.getDay()] + ') 일정';
       byId('wdSelect').style.display = 'none';
-      draftList = cloneList(getScheduleForKey(selectedKey));
+      draftList = sortSchedItems(cloneList(getScheduleForKey(selectedKey)));
     } else {
       byId('modalSubInfo').innerHTML = '매주 반복되는 기본 일정을 요일별로 수정해요.';
       byId('wdSelect').style.display = 'block';
       renderWdPills();
-      draftList = cloneList(schedStore.weekly[modalWd] || []);
+      draftList = sortSchedItems(cloneList(schedStore.weekly[modalWd] || []));
     }
     renderEditorRows();
   }
